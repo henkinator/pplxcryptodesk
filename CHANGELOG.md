@@ -3,6 +3,13 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+- Fixed the CLI `analyze` flow so base-asset inputs (for example `BTC`) continue
+  to use the base symbol for Sonar and technical aggregation while still fetching
+  OHLCV data from the correctly qualified market pair.
+
 ## [0.1.0] — 2026-07-27
 
 Initial implementation of the Notion plan

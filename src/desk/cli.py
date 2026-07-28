@@ -187,12 +187,15 @@ def scan(
 def analyze(symbol: str) -> None:
     """Full technical + Sonar decision for a single symbol."""
     ctx = _build_context()
-    symbol = symbol.upper()
+    normalized_symbol = symbol.strip().upper()
     gateways = build_gateways(ctx.settings, ctx.config.venues.enabled)
     quote = ctx.config.universe.quote_currency
-    # Accept either a base asset ("BTC") or an already-qualified pair ("BTC/USD").
-    market_symbol = symbol if "/" in symbol else f"{symbol}/{quote}"
-    symbol = market_symbol
+    if "/" in normalized_symbol:
+        base_symbol, _quote = normalized_symbol.split("/", 1)
+        market_symbol = normalized_symbol
+    else:
+        base_symbol = normalized_symbol
+        market_symbol = f"{base_symbol}/{quote}"
     ohlcv = pd.DataFrame()
     for gateway in gateways.values():
         frame = gateway.fetch_ohlcv(
@@ -205,7 +208,7 @@ def analyze(symbol: str) -> None:
             break
 
     technical = compute_technical_signal(
-        symbol, ohlcv, ctx.config.indicators, ctx.config.technical_weights
+        base_symbol, ohlcv, ctx.config.indicators, ctx.config.technical_weights
     )
     sonar = SonarClient(
         api_key=ctx.settings.perplexity_api_key,
@@ -218,11 +221,11 @@ def analyze(symbol: str) -> None:
         cache_ttl_seconds=ctx.config.qualitative.cache_ttl_seconds,
         cost_meter=ctx.cost_meter,
     )
-    qualitative = sonar.get_signal(symbol)
+    qualitative = sonar.get_signal(base_symbol)
     decision = aggregate_scores(technical, qualitative, ctx.config.aggregate)
 
     console.print(
-        f"[bold]{symbol}[/bold] — {decision.action.value} "
+        f"[bold]{base_symbol}[/bold] — {decision.action.value} "
         f"({decision.direction.value}), score {decision.final_score:.1f}/10"
     )
     console.print(
