@@ -79,7 +79,7 @@ This is a reference implementation of the Notion plan
 ## Requirements
 
 | Requirement | Notes |
-|---|---|
+| --- | --- |
 | Python 3.11+ | Uses `StrEnum` and PEP 604 unions |
 | pip / venv | Standard library |
 | Docker + Compose | Optional — only for scheduled deployment |
@@ -155,7 +155,7 @@ watchlist.
 #### 4e. Optional venues
 
 | Venue | Where | Env vars |
-|---|---|---|
+| --- | --- | --- |
 | Bybit | <https://www.bybit.com/app/user/api-management> | `BYBIT_API_KEY`, `BYBIT_API_SECRET` |
 | OKX | <https://www.okx.com/account/my-api> | `OKX_API_KEY`, `OKX_API_SECRET`, `OKX_API_PASSWORD` |
 | Kraken | <https://www.kraken.com/u/security/api> | `KRAKEN_API_KEY`, `KRAKEN_API_SECRET` |
@@ -247,7 +247,7 @@ Full command mapping and safety notes: [docs/KRAKEN_CLI.md](docs/KRAKEN_CLI.md).
 The broker is chosen by `execution.backend` crossed with `TRADE_MODE`:
 
 | `execution.backend` | `TRADE_MODE=paper` | `TRADE_MODE=live` |
-|---|---|---|
+| --- | --- | --- |
 | `paper` (default) | Simulated fills | Simulated fills — by design |
 | `ccxt` | Simulated fills | **Real CCXT orders** (needs `LIVE_TRADING_CONFIRM`) |
 | `kraken_cli` | `kraken paper buy` | **`kraken order buy` — real money** (needs `LIVE_TRADING_CONFIRM`) |
@@ -270,7 +270,7 @@ the original Notion plan's blend — nearly half your decision function would be
 unfalsifiable. So:
 
 | Rule | Behaviour |
-|---|---|
+| --- | --- |
 | **Hard cap** | Qualitative influence is clamped to **15%** in code (`MAX_QUALITATIVE_WEIGHT`). A config asking for more is clamped and logged, not honoured. |
 | **No upside** | Sonar confidence at or above the technical score is a no-op. Bullish news cannot manufacture a setup the price action doesn't support. |
 | **Bounded penalty** | `penalty = 0.15 × (technical − qualitative)`. Worst case, a perfect 10.0 setup can only be dragged to 8.5. |
@@ -301,7 +301,7 @@ good.
 ### `config/config.yaml`
 
 | Key | Default | Meaning |
-|---|---|---|
+| --- | --- | --- |
 | `universe.top_n` | `30` | Top N coins by CMC market cap considered daily |
 | `universe.watchlist` | `[BTC, ETH, SOL]` | Always included regardless of rank |
 | `universe.blocklist` | stablecoins | Never traded even if in range |
@@ -341,7 +341,7 @@ good.
 ### `config/risk_rules.yaml`
 
 | Key | Default | Meaning |
-|---|---|---|
+| --- | --- | --- |
 | `daily_loss_cap_pct` | `0.05` | Daily loss that blocks new entries for the rest of the day |
 | `max_drawdown_pct` | `0.15` | Drawdown from equity peak that blocks new entries |
 | `max_concurrent_positions` | `5` | Hard cap on simultaneous open positions |
@@ -368,7 +368,7 @@ Cron wiring for the scheduler. See [Scheduled operation](#scheduled-operation).
 ## Environment variables
 
 | Variable | Required | Default | Purpose |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `TRADE_MODE` | no | `paper` | `paper` or `live`; anything else → `paper` |
 | `LIVE_TRADING_CONFIRM` | for live | *(empty)* | Must be exactly `I_UNDERSTAND_THE_RISK` |
 | `PERPLEXITY_API_KEY` | no | *(empty)* | Sonar qualitative overlay |
@@ -419,7 +419,7 @@ Cron wiring for the scheduler. See [Scheduled operation](#scheduled-operation).
 ### Other commands
 
 | Command | What it does |
-|---|---|
+| --- | --- |
 | `desk universe` | Print today's trading universe |
 | `desk scan` | Technical signals table for the whole universe |
 | `desk scan --symbol BTC/USD` | Restrict the scan to one symbol |
@@ -450,7 +450,7 @@ desk run
 Default cadence from `config/schedule.yaml` (all times UTC):
 
 | Job | Cron | Purpose |
-|---|---|---|
+| --- | --- | --- |
 | `scan_market` | `0 * * * *` | Rebuild the universe, refresh market data |
 | `run_signals` | `5 * * * *` | Compute signals and act on decisions |
 | `manage_positions` | `*/5 * * * *` | Stop-loss / take-profit monitoring |
@@ -550,7 +550,7 @@ so including them would be look-ahead bias.
 Reading the output:
 
 | Metric | What it tells you |
-|---|---|
+| --- | --- |
 | Total return vs buy & hold | Did the strategy beat doing nothing? If not, stop here. |
 | Win rate | % of closed trades that were profitable. Alone it means little. |
 | Profit factor | Gross wins ÷ gross losses. Below 1.0 loses money. Above 1.5 is respectable. |
@@ -570,18 +570,18 @@ Do not skip steps here.
 
 **Recommended bar before risking real money:**
 
-- [ ] **≥ 50 closed paper trades.** Below that the sample is noise.
-- [ ] **Positive expectancy** across those trades, after fees and API costs.
-- [ ] Backtest over ≥ 6 months beats buy & hold on the same period.
-- [ ] Max drawdown in paper is one you'd actually tolerate in real money.
-- [ ] Paper results are directionally consistent with the backtest. Large
+* [ ] **≥ 50 closed paper trades.** Below that the sample is noise.
+* [ ] **Positive expectancy** across those trades, after fees and API costs.
+* [ ] Backtest over ≥ 6 months beats buy & hold on the same period.
+* [ ] Max drawdown in paper is one you'd actually tolerate in real money.
+* [ ] Paper results are directionally consistent with the backtest. Large
       divergence means your fill model is wrong.
-- [ ] Reviewed every rejection reason in the logs — the gate should be blocking
+* [ ] Reviewed every rejection reason in the logs — the gate should be blocking
       trades for reasons you agree with.
-- [ ] Exchange API keys are trade-only, withdrawals disabled, IP allowlisted.
-- [ ] You've tested the kill switch end to end and confirmed entries stop.
-- [ ] Alerts are wired and you've received a real one.
-- [ ] Position sizing set to the *minimum* meaningful size, not your target size.
+* [ ] Exchange API keys are trade-only, withdrawals disabled, IP allowlisted.
+* [ ] You've tested the kill switch end to end and confirmed entries stop.
+* [ ] Alerts are wired and you've received a real one.
+* [ ] Position sizing set to the *minimum* meaningful size, not your target size.
 
 **The two-gate procedure:**
 
@@ -625,7 +625,7 @@ switch works from the host even if the container is misbehaving.
 From the Notion plan, for reference:
 
 | Component | Cost/mo | Notes |
-|---|---|---|
+| --- | --- | --- |
 | Perplexity Max subscription | $200 | Intelligence layer, models, Tasks |
 | Perplexity Sonar API (est.) | $5–$15 | ~30 daily scans + 4 weekly reports |
 | Perplexity Agent API (est.) | $5–$20 | Finance Search + web search |
@@ -713,7 +713,7 @@ checks on `main`.
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
-|---|---|---|
+| --- | --- | --- |
 | `Live trading allowed: False` with `TRADE_MODE=live` | Confirmation phrase missing or misspelled | Set `LIVE_TRADING_CONFIRM=I_UNDERSTAND_THE_RISK` exactly |
 | All qualitative scores are 5.0 | No Perplexity key, or budget hard threshold hit | Set `PERPLEXITY_API_KEY`, or check `desk costs` |
 | Universe only contains your watchlist | No CoinMarketCap key | Set `COINMARKETCAP_API_KEY` |

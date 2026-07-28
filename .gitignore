@@ -39,3 +39,4 @@ control/*
 .vscode/
 .idea/
 .DS_Store
+.mcp.json

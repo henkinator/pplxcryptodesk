@@ -1,4 +1,4 @@
-FROM python:3.11-slim
+FROM python:3.11-slim-bullseye
 
 # Create an unprivileged, non-root user to run the app.
 RUN groupadd --gid 1000 desk && \
@@ -7,7 +7,9 @@ RUN groupadd --gid 1000 desk && \
 WORKDIR /app
 
 # Install build essentials only where required by dependencies, then clean up.
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && apt-get install -y --no-install-recommends \
         build-essential \
     && rm -rf /var/lib/apt/lists/*
 
