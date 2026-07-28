@@ -1,0 +1,36 @@
+$kind: http-request
+name: 'CoinMarketCap latest listings'
+method: GET
+url: '{{coinmarketcap_base_url}}/v1/cryptocurrency/listings/latest'
+order: 1000
+headers:
+  - key: X-CMC_PRO_API_KEY
+    value: '{{coinmarketcap_api_key}}'
+    description: 'Set in environment before sending'
+  - key: Accept
+    value: application/json
+queryParams:
+  - key: start
+    value: '1'
+  - key: limit
+    value: '{{listings_limit}}'
+  - key: convert
+    value: '{{convert}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status code is 200', function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test('Response contains data array', function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property('data');
+        pm.expect(json.data).to.be.an('array');
+      });
+
+      pm.test('Listings array is not empty', function () {
+        const json = pm.response.json();
+        pm.expect(json.data.length).to.be.above(0);
+      });

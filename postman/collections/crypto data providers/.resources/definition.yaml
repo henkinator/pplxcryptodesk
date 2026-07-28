@@ -1,0 +1,16 @@
+$kind: collection
+name: Crypto Data Providers
+description: 'Starter collection for testing external crypto data providers used by pplxcryptodesk.'
+variables:
+  - key: coinmarketcap_base_url
+    value: 'https://pro-api.coinmarketcap.com'
+    description: 'CoinMarketCap Pro API base URL'
+  - key: kraken_base_url
+    value: 'https://api.kraken.com'
+    description: 'Kraken public API base URL'
+  - key: symbol
+    value: 'BTC'
+    description: 'Generic crypto symbol for quotes requests'
+  - key: convert
+    value: 'USD'
+    description: 'Quote conversion currency'

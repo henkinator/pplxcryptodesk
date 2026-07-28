@@ -1,0 +1,104 @@
+# pplx-crypto-desk main configuration.
+# Every key here has a sane, conservative default. Edit freely; the app
+# re-reads this file at process start (no hot reload).
+
+universe:
+  # Top N coins by CoinMarketCap market cap rank considered each day.
+  top_n: 30
+  # Always-included symbols regardless of market cap rank (base assets, e.g. "BTC").
+  watchlist: ["BTC", "ETH", "SOL"]
+  # Symbols that must never be traded even if they appear in the universe.
+  blocklist: ["USDT", "USDC", "DAI", "BUSD", "TUSD", "FDUSD"]
+  # Quote currency used to build trading pairs, e.g. BTC/USD.
+  quote_currency: "USD"
+
+venues:
+  # Exchanges to consider, in priority order for routing. Each is only used
+  # if its API keys are present in the environment.
+  enabled: ["cryptocom", "binance", "bybit", "okx", "kraken"]
+  # Timeframe used for OHLCV pulls feeding the technical layer.
+  ohlcv_timeframe: "1h"
+  # Number of OHLCV candles to fetch per symbol for indicator warm-up.
+  ohlcv_limit: 300
+
+data:
+  # Market-data transport.
+  #   ccxt       -> CCXT multi-venue gateways (needs exchange API keys for private data)
+  #   kraken_cli -> official Kraken CLI binary (public data needs NO keys)
+  #   auto       -> Kraken CLI if the binary is installed, else CCXT
+  market_source: "ccxt"
+
+indicators:
+  rsi_period: 14
+  rsi_overbought: 70
+  rsi_oversold: 30
+  macd_fast: 12
+  macd_slow: 26
+  macd_signal: 9
+  bollinger_period: 20
+  bollinger_std: 2.0
+  ema_fast: 9
+  ema_slow: 21
+  atr_period: 14
+  volume_zscore_period: 20
+
+technical_weights:
+  # Contribution of each rule to the 0-10 technical score. Must sum to 1.0.
+  rsi: 0.20
+  macd: 0.25
+  bollinger: 0.15
+  ema_cross: 0.20
+  volume: 0.20
+
+aggregate:
+  # The technical score is the baseline. The qualitative (Sonar) layer is
+  # VETO-ONLY: it can lower a score or block a trade, never raise one.
+  #
+  # Rationale: a Sonar research score cannot be replayed historically, so it
+  # cannot be backtested. Weight given to it is weight you cannot validate.
+  # qualitative_weight is therefore HARD-CAPPED at 0.15 in code
+  # (desk.signals.aggregate.MAX_QUALITATIVE_WEIGHT). Larger values here are
+  # clamped at runtime and logged -- they are not honoured.
+  technical_weight: 0.85
+  qualitative_weight: 0.15
+
+  # Decision thresholds on the final 0-10 score.
+  act_threshold: 7.0
+  watch_threshold: 4.0
+
+  # --- Hard vetoes -----------------------------------------------------------
+  # These force SKIP regardless of how strong the technical setup is.
+  # None of them can fire on a neutral fallback score: when Sonar is
+  # unavailable, unconfigured, or budget-degraded, the qualitative layer is
+  # ignored entirely rather than treated as bearish.
+  veto_confidence_at_or_below: 3.0
+  veto_regulatory_risk_levels: ["high", "severe", "critical"]
+  veto_wash_trading_levels: ["high", "likely", "suspected", "confirmed"]
+
+qualitative:
+  model: "sonar"
+  timeout_seconds: 30
+  max_retries: 3
+  cache_ttl_seconds: 3600
+  # Neutral score returned when Sonar is unavailable or the key is missing.
+  neutral_score: 5.0
+  # USD cost estimates per request, used for the running cost ledger.
+  cost_per_request_usd: 0.005
+
+execution:
+  # Execution backend: paper | ccxt | kraken_cli
+  # Crossed with the TRADE_MODE env var. See the matrix in the README.
+  backend: "paper"
+  paper:
+    starting_equity_usd: 10000.0
+    slippage_bps: 5
+    taker_fee_bps: 7
+  live:
+    # Route to the venue with the tightest spread among enabled+keyed venues.
+    prefer_tight_spread: true
+
+reporting:
+  timezone: "UTC"
+  daily_report_hour_utc: 22
+  weekly_report_weekday: "sun"
+  weekly_report_hour_utc: 23

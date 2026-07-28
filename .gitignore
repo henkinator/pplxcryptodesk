@@ -1,0 +1,41 @@
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.Python
+*.so
+
+# Test / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# App runtime data (keep folder via .gitkeep, ignore contents)
+data/*
+!data/.gitkeep
+*.sqlite3
+*.db
+*.log
+
+# Kill switch and other operator-managed control files
+control/*
+!control/.gitkeep
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

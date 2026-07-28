@@ -1,0 +1,74 @@
+# Pricing table + budget guardrails for src/desk/costs.
+# All figures are USD. This file is the single source of truth for pricing —
+# never hardcode prices at call sites. Edit here to reflect provider changes;
+# no code changes required. Each row is stamped with `as_of` for auditability.
+
+pricing:
+  perplexity_sonar:
+    as_of: "2026-07-01"
+    input_usd_per_million_tokens: 1.0
+    output_usd_per_million_tokens: 1.0
+    request_fee_usd_per_1k_low: 5.0
+    request_fee_usd_per_1k_high: 12.0
+
+  perplexity_sonar_pro:
+    as_of: "2026-07-01"
+    input_usd_per_million_tokens: 3.0
+    output_usd_per_million_tokens: 15.0
+    request_fee_usd_per_1k_low: 6.0
+    request_fee_usd_per_1k_high: 14.0
+
+  perplexity_sonar_reasoning_pro:
+    as_of: "2026-07-01"
+    input_usd_per_million_tokens: 2.0
+    output_usd_per_million_tokens: 8.0
+    request_fee_usd_per_1k_low: 6.0
+    request_fee_usd_per_1k_high: 14.0
+
+  perplexity_sonar_deep_research:
+    as_of: "2026-07-01"
+    input_usd_per_million_tokens: 2.0
+    output_usd_per_million_tokens: 8.0
+    per_search_query_usd: 5.0
+
+  agent_api_finance_search:
+    as_of: "2026-07-01"
+    usd_per_invocation: 0.005
+
+  agent_api_web_search:
+    as_of: "2026-07-01"
+    usd_per_invocation: 0.005
+
+  agent_api_code_sandbox:
+    as_of: "2026-07-01"
+    usd_per_session: 0.03
+    session_window_minutes: 20
+
+  coinmarketcap:
+    as_of: "2026-07-01"
+    billing_model: "credit_based"
+    free_tier_credits_per_month: 10000
+
+  exchange_trading_fees:
+    as_of: "2026-07-01"
+    billing_model: "bps_per_fill"
+    note: "Configured per-venue in config/config.yaml execution.paper / live sections."
+
+budgets:
+  # Overall monthly and daily USD spend ceilings across ALL metered providers.
+  monthly_usd_budget: 240.0
+  daily_usd_budget: 12.0
+  # CoinMarketCap free-tier credit ceiling per calendar month.
+  cmc_monthly_credit_budget: 10000
+
+  # Soft threshold: warn + send one alert per UTC day via configured notifiers.
+  soft_threshold_pct: 0.80
+  # Hard threshold: degrade gracefully (Sonar -> neutral score, CMC -> cache-only).
+  # Trading itself is never stopped by a cost guardrail.
+  hard_threshold_pct: 1.00
+
+reference_baseline:
+  # The Notion plan's own monthly cost estimate, shown alongside our computed
+  # figure in `desk costs estimate` so users can sanity-check assumptions.
+  notion_plan_monthly_usd_low: 215.0
+  notion_plan_monthly_usd_high: 255.0

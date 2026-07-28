@@ -1,0 +1,37 @@
+# Risk-gate configuration. These values are hard limits enforced by
+# src/desk/risk/engine.py before any order is created (paper or live).
+
+risk:
+  # Fraction of equity that may be lost in a single UTC day before all new
+  # entries are blocked for the rest of the day (exits still allowed).
+  daily_loss_cap_pct: 0.05
+
+  # Maximum drawdown from the equity peak before all new entries are blocked.
+  max_drawdown_pct: 0.15
+
+  # Maximum number of concurrent open positions across all symbols.
+  max_concurrent_positions: 5
+
+  # Maximum number of new entries allowed per UTC day.
+  max_trades_per_day: 10
+
+  # Per-trade risk as a fraction of current equity, used for position sizing.
+  risk_per_trade_pct_min: 0.01
+  risk_per_trade_pct_max: 0.02
+
+  # ATR stop-loss multiple and take-profit R-multiple.
+  atr_stop_multiple: 1.5
+  take_profit_r_multiple: 2.0
+
+  # Symbols allowed to trade. Empty list means "derive from universe".
+  symbol_allowlist: []
+
+  # Minimum minutes between two entries on the same symbol.
+  cooldown_minutes_per_symbol: 60
+
+  # Minimum and maximum notional (USD) per single position.
+  min_notional_usd: 10.0
+  max_position_notional_usd: 2000.0
+
+  # OHLCV/ticker data older than this is considered stale and blocks entries.
+  max_data_staleness_minutes: 30

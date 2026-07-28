@@ -1,0 +1,23 @@
+services:
+  app:
+    build: .
+    image: pplx-crypto-desk:latest
+    container_name: pplx-crypto-desk
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DESK_CONFIG_DIR: /app/config
+      DESK_DB_PATH: /app/data/desk.sqlite3
+      DESK_CACHE_DIR: /app/data/cache
+    volumes:
+      - ./data:/app/data
+      - ./control:/app/control
+      - ./config:/app/config:ro
+    command: ["run"]
+    healthcheck:
+      test: ["CMD", "python", "-m", "desk.cli", "doctor"]
+      interval: 5m
+      timeout: 30s
+      retries: 3
+      start_period: 20s

@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+#
+# pre-push hook: local stand-in for server-side branch protection.
+#
+# GitHub Free does not allow branch protection or rulesets on private repos,
+# so CI cannot block a bad push. This hook runs the same gates CI runs
+# (ruff, black --check, mypy, pytest) before the push leaves your machine.
+#
+# Install:   make hooks        (or: git config core.hooksPath .githooks)
+# Bypass:    git push --no-verify        <- deliberate, logged in your shell
+#
+# It is client-side and therefore bypassable. That is a real limitation:
+# it protects against mistakes, not against a determined push.
+
+set -uo pipefail
+
+PROTECTED_BRANCH="main"
+VENV="./.venv/bin"
+
+# Skip entirely if nothing is being pushed to the protected branch.
+pushing_protected=0
+while read -r _local_ref local_sha remote_ref _remote_sha; do
+    # All-zero local sha means a branch deletion; nothing to verify.
+    if [[ "${local_sha}" =~ ^0+$ ]]; then
+        continue
+    fi
+    if [[ "${remote_ref}" == "refs/heads/${PROTECTED_BRANCH}" ]]; then
+        pushing_protected=1
+    fi
+done
+
+if [[ "${pushing_protected}" -eq 0 ]]; then
+    exit 0
+fi
+
+echo "pre-push: verifying ${PROTECTED_BRANCH} against the CI gates..."
+
+if [[ ! -x "${VENV}/python" ]]; then
+    echo "pre-push: no .venv found. Run 'make install' first." >&2
+    echo "pre-push: refusing to push unverified code to ${PROTECTED_BRANCH}." >&2
+    exit 1
+fi
+
+# --- secret tripwire -------------------------------------------------------
+# Cheap, high-value: catch a committed .env or database before it ever leaves.
+if git ls-files | grep -Eq '(^|/)\.env$|\.sqlite3$|\.db$|(^|/)KILL_SWITCH$|\.pem$|id_rsa'; then
+    echo "pre-push: FAIL - a secret/state file is tracked by git:" >&2
+    git ls-files | grep -E '(^|/)\.env$|\.sqlite3$|\.db$|(^|/)KILL_SWITCH$|\.pem$|id_rsa' >&2
+    exit 1
+fi
+
+failed=0
+run_gate() {
+    local name="$1"
+    shift
+    printf '  %-22s' "${name}"
+    if output=$("$@" 2>&1); then
+        echo "ok"
+    else
+        echo "FAIL"
+        echo "${output}" | tail -25 | sed 's/^/      /'
+        failed=1
+    fi
+}
+
+run_gate "ruff"          "${VENV}/ruff" check src tests
+run_gate "black --check" "${VENV}/black" --check src tests
+run_gate "mypy"          "${VENV}/mypy" src
+run_gate "pytest"        "${VENV}/pytest" -q
+
+if [[ "${failed}" -ne 0 ]]; then
+    echo ""
+    echo "pre-push: BLOCKED - fix the failures above, or bypass with:" >&2
+    echo "          git push --no-verify" >&2
+    exit 1
+fi
+
+echo "pre-push: all gates passed."
+exit 0

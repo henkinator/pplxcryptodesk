@@ -1,0 +1,34 @@
+# APScheduler cron wiring. Fields follow standard cron semantics
+# (minute, hour, day_of_week, etc.) as consumed by APScheduler's CronTrigger.
+# All times are UTC.
+
+jobs:
+  scan_market:
+    enabled: true
+    cron: { minute: "0", hour: "*" }
+    description: "Rebuild the universe and refresh market data cache hourly."
+
+  run_signals:
+    enabled: true
+    cron: { minute: "5", hour: "*" }
+    description: "Compute technical + qualitative signals and act on decisions."
+
+  manage_positions:
+    enabled: true
+    cron: { minute: "*/5" }
+    description: "Monitor open positions for stop-loss / take-profit triggers."
+
+  daily_report:
+    enabled: true
+    cron: { minute: "0", hour: "22" }
+    description: "Generate and send the daily performance digest."
+
+  weekly_research:
+    enabled: true
+    cron: { minute: "0", hour: "23", day_of_week: "sun" }
+    description: "Generate and send the weekly performance report."
+
+  heartbeat:
+    enabled: true
+    cron: { minute: "0" }
+    description: "Emit a liveness heartbeat log line and metric every hour."

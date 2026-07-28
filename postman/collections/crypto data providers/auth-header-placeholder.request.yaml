@@ -1,0 +1,26 @@
+$kind: http-request
+name: 'Auth header placeholder'
+method: GET
+url: 'https://postman-echo.com/headers'
+order: 5000
+headers:
+  - key: Authorization
+    value: 'Bearer {{provider_api_token}}'
+    description: 'Replace with a real provider token variable when needed'
+  - key: X-Provider-Key
+    value: '{{provider_api_key}}'
+    description: 'Placeholder header for providers that use API keys'
+  - key: Accept
+    value: application/json
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status code is 200', function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test('Echo response includes headers object', function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property('headers');
+      });

@@ -1,0 +1,38 @@
+name: Crypto Data Providers
+values:
+  - key: coinmarketcap_base_url
+    value: 'https://pro-api.coinmarketcap.com'
+    enabled: true
+    type: default
+  - key: kraken_base_url
+    value: 'https://api.kraken.com'
+    enabled: true
+    type: default
+  - key: coinmarketcap_api_key
+    value: ''
+    enabled: true
+    type: secret
+  - key: provider_api_key
+    value: ''
+    enabled: true
+    type: secret
+  - key: provider_api_token
+    value: ''
+    enabled: true
+    type: secret
+  - key: symbol
+    value: 'BTC'
+    enabled: true
+    type: default
+  - key: convert
+    value: 'USD'
+    enabled: true
+    type: default
+  - key: listings_limit
+    value: '10'
+    enabled: true
+    type: default
+  - key: kraken_asset
+    value: 'XBT'
+    enabled: true
+    type: default

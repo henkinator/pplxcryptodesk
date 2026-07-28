@@ -1,0 +1,22 @@
+$kind: http-request
+name: 'Kraken public time'
+method: GET
+url: '{{kraken_base_url}}/0/public/Time'
+order: 3000
+headers:
+  - key: Accept
+    value: application/json
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status code is 200', function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test('Kraken returns server time', function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property('error');
+        pm.expect(json.error).to.be.an('array').that.is.empty;
+        pm.expect(json.result).to.have.property('unixtime');
+      });
