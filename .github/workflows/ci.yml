@@ -2,7 +2,11 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    # This repo's default branch is `master`; `main` is kept for forks and
+    # for the private mirror. Omitting `master` meant pushes to the default
+    # branch ran no CI at all, so the required status checks on `master`
+    # could never be produced by a direct push.
+    branches: [master, main]
   pull_request:
 
 jobs:
