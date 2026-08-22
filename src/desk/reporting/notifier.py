@@ -18,6 +18,20 @@ from desk.logging_setup import get_logger
 logger = get_logger("reporting.notifier")
 
 
+def _redact_error(exc: Exception, secrets: tuple[str, ...]) -> str:
+    """Return ``str(exc)`` with any secret substrings removed.
+
+    ``requests`` exception messages embed the full request URL, which for
+    Telegram contains the bot token and for Slack is the webhook URL itself,
+    so raw exception text must never reach the logs.
+    """
+    message = str(exc)
+    for secret in secrets:
+        if secret:
+            message = message.replace(secret, "<redacted>")
+    return message
+
+
 class Notifier(Protocol):
     """Protocol for a strictly outbound notification channel."""
 
@@ -69,7 +83,10 @@ class TelegramNotifier:
             response.raise_for_status()
             return True
         except requests.RequestException as exc:
-            logger.warning("telegram_send_failed", extra={"extra_fields": {"error": str(exc)}})
+            logger.warning(
+                "telegram_send_failed",
+                extra={"extra_fields": {"error": _redact_error(exc, (self.bot_token,))}},
+            )
             return False
 
 
@@ -106,7 +123,8 @@ class SlackNotifier:
                 return True
             except requests.RequestException as exc:
                 logger.warning(
-                    "slack_webhook_send_failed", extra={"extra_fields": {"error": str(exc)}}
+                    "slack_webhook_send_failed",
+                    extra={"extra_fields": {"error": _redact_error(exc, (self.webhook_url,))}},
                 )
                 return False
 
@@ -126,7 +144,10 @@ class SlackNotifier:
                 return False
             return True
         except requests.RequestException as exc:
-            logger.warning("slack_bot_send_failed", extra={"extra_fields": {"error": str(exc)}})
+            logger.warning(
+                "slack_bot_send_failed",
+                extra={"extra_fields": {"error": _redact_error(exc, (self.bot_token,))}},
+            )
             return False
 
 
